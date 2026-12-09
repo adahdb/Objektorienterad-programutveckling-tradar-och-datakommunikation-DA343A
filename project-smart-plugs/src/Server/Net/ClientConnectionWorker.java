@@ -14,6 +14,7 @@ public class ClientConnectionWorker implements ListeningSocketConnectionWorker {
     ServerController serverController;
     String applianceName;
     int applianceID;
+    String applianceKey;
 
     public ClientConnectionWorker(ServerController controller) {
         this.serverController = controller;
@@ -32,15 +33,18 @@ public class ClientConnectionWorker implements ListeningSocketConnectionWorker {
             applianceName = dataInput.readUTF();
             applianceID = dataInput.readInt();
             int initialConsumption = dataInput.readInt();
-            serverController.createAppliance(applianceName,applianceID, initialConsumption);
+            applianceKey = serverController.createAppliance(applianceName,applianceID, initialConsumption);
             serverController.log("Client ["+ applianceName + " (ID: " + applianceID +")] has Connected");
 
             while(true) {
                 int currentConsumption = dataInput.readInt();
-                serverController.addValue(currentConsumption, applianceID);
+                serverController.addValue(currentConsumption, applianceKey);
             }
 
         } catch (IOException e) {
+            if (applianceKey != null) {
+                serverController.applianceDisconnected(applianceKey);
+            }
             serverController.log("Client ["+ applianceName + " (ID: " + applianceID +")] has Disconnected");
         }
 

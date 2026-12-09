@@ -3,16 +3,21 @@ package Server.Model;
 import DA343A.VT26.projekt.LiveXYSeries;
 
 public class Appliance {
-    String applianceName;
-    int applianceID;
     int currentConsumption;
+    boolean connected = true;
     LiveXYSeries<Double> series;
 
-    public Appliance(String applianceName, int applianceID, int currentConsumption) {
-        this.applianceName = applianceName;
-        this.applianceID = applianceID;
+    public Appliance(String key, int currentConsumption) {
         this.currentConsumption = currentConsumption;
-        this.series = new LiveXYSeries<>(applianceName + " " + applianceID, 20);
+        this.series = new LiveXYSeries<>(key, 20);
+    }
+
+    public synchronized boolean isConnected() {
+        return connected;
+    }
+
+    public synchronized void setConnected(boolean connected) {
+        this.connected = connected;
     }
 
     public synchronized void setCurrentConsumption(int currentConsumption) {

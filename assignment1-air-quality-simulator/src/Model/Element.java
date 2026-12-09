@@ -68,9 +68,10 @@ public class Element implements IElement {
 
     /**
      * Moves the element one step in a random compass direction.
-     * Throws {@link MovedOutOfGridException} if the element moves out of bounds or off land.
+     * Throws {@link MovedOutOfGridException} if the element moves out of bounds.
+     * If the new tile is water the element stays where it is.
      *
-     * @throws MovedOutOfGridException if the element moves outside the grid or onto water
+     * @throws MovedOutOfGridException if the element moves outside the grid
      */
     public void moveElement() throws MovedOutOfGridException {
         CompassDirection[] compassDirection = getCompassDirections();
@@ -83,26 +84,30 @@ public class Element implements IElement {
         if (compassDirection[randomIndex] == CompassDirection.NORTH) {
             row -= tilesToMove;
             checkBounds(row, column);
-            checkIfOnLand(row, column);
-            setRow(row);
+            if (isOnLand(row, column)) {
+                setRow(row);
+            }
 
         } else if (compassDirection[randomIndex] == CompassDirection.EAST) {
             column += tilesToMove;
             checkBounds(row, column);
-            checkIfOnLand(row, column);
-            setColumn(column);
+            if (isOnLand(row, column)) {
+                setColumn(column);
+            }
 
         } else if (compassDirection[randomIndex] == CompassDirection.SOUTH) {
             row += tilesToMove;
             checkBounds(row, column);
-            checkIfOnLand(row, column);
-            setRow(row);
+            if (isOnLand(row, column)) {
+                setRow(row);
+            }
 
         } else if (compassDirection[randomIndex] == CompassDirection.WEST) {
             column -= tilesToMove;
             checkBounds(row, column);
-            checkIfOnLand(row, column);
-            setColumn(column);
+            if (isOnLand(row, column)) {
+                setColumn(column);
+            }
         }
     }
 
@@ -122,16 +127,13 @@ public class Element implements IElement {
 
     /**
      * Checks whether the given coordinates are on a land tile.
-     * Throws {@link MovedOutOfGridException} if they are not.
      *
      * @param row the row coordinate to check
      * @param column the column coordinate to check
-     * @throws MovedOutOfGridException if the coordinates are not on land
+     * @return true if the tile is land, false if it is water
      */
-    protected void checkIfOnLand(int row, int column) throws MovedOutOfGridException {
-        if (!map.isLand(row, column)) {
-            throw new MovedOutOfGridException();
-        }
+    protected boolean isOnLand(int row, int column) {
+        return map.isLand(row, column);
     }
 
     /**

@@ -11,7 +11,8 @@ public class ApplianceWorker implements Runnable {
     int applianceID;
     Queue<Integer> queue;
     String applianceName;
-    Socket socket;
+    volatile Socket socket;
+    volatile boolean stopped = false;
 
     public ApplianceWorker(int applianceID, Queue<Integer> queue, String name) {
         this.applianceID = applianceID;
@@ -23,11 +24,15 @@ public class ApplianceWorker implements Runnable {
     public void run() {
         try {
             boolean connected = false;
-            while (!connected) {
+            while (!connected && !stopped) {
                 try {
                     System.out.println("Connecting...");
                     this.socket = new Socket("localhost",5555);
                     connected = true;
+                    if (stopped) {
+                        socket.close();
+                        return;
+                    }
 
                 } catch (IOException e) {
                     System.out.println("Connection Failed...Retrying....");
@@ -37,6 +42,9 @@ public class ApplianceWorker implements Runnable {
                         return;
                     }
                 }
+            }
+            if (!connected) {
+                return;
             }
 
             DataOutputStream out = new DataOutputStream(socket.getOutputStream());
@@ -66,6 +74,10 @@ public class ApplianceWorker implements Runnable {
     }
 
     public void disconnect() {
+        stopped = true;
+        if (socket == null) {
+            return;
+        }
         try {
             socket.close();
         } catch (IOException e) {

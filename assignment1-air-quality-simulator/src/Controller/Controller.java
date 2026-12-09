@@ -93,7 +93,6 @@ public class Controller {
 
         for (Element element : activeElements) {
             try {
-                element.moveElement();
                 elementPollutionValue = element.getPollution();
                 currentCellValue = pollutionMap.getPollution(element.getRow(), element.getColumn());
                 double newCellValue = currentCellValue + elementPollutionValue;
@@ -101,6 +100,7 @@ public class Controller {
                     newCellValue = 0;
                 }
                 pollutionMap.setPollution(element.getRow(), element.getColumn(), newCellValue);
+                element.moveElement();
             } catch (MovedOutOfGridException e) {
                 System.out.println("Element Out Of Boundary");
                 elementsToRemove.add(element);
