@@ -1,0 +1,13 @@
+# IDE and build output
+.idea/
+*.iml
+out/
+*.class
+
+# Course libraries are copyrighted and not part of this repository
+lib/
+libs/
+*.jar
+
+# Generated Javadoc
+docs/
